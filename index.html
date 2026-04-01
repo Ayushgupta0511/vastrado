@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vastrado — Wear It Forward</title>
+  <meta name="description" content="Vastrado is India's premier second-hand clothing marketplace. Sell, buy, negotiate. AI-powered condition detection." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav" class="nav">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo" id="nav-logo"><span class="logo-icon">✦</span> Vastrado</a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#explore" class="nav-link" id="nav-explore">Explore</a></li>
+      <li><a href="#sell" class="nav-link" id="nav-sell">Sell</a></li>
+      <li><a href="#how-it-works" class="nav-link" id="nav-how">How It Works</a></li>
+      <li><a href="#about" class="nav-link" id="nav-about">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn-outline" id="nav-cart-btn" onclick="openCart()">🛒 Cart <span class="cart-badge" id="cart-count">0</span></button>
+      <button class="btn-primary" id="nav-sell-btn" onclick="document.getElementById('sell').scrollIntoView({behavior:'smooth'})">Sell Now</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#explore" onclick="toggleMenu()">Explore</a>
+  <a href="#sell" onclick="toggleMenu()">Sell</a>
+  <a href="#how-it-works" onclick="toggleMenu()">How It Works</a>
+  <a href="#about" onclick="toggleMenu()">About</a>
+  <a href="#" onclick="openCart();toggleMenu()">🛒 Cart</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" class="hero-section">
+  <div class="hero-bg">
+    <img src="img/hero.png" alt="Indian textile market" class="hero-img" />
+    <div class="hero-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge fade-up">🌿 India's #1 Reused Clothing Platform</div>
+    <h1 class="hero-title fade-up">Wear It<br /><span class="text-gradient">Forward</span></h1>
+    <p class="hero-subtitle fade-up">Good clothes deserve a second story. Buy and sell gently-used clothes from your community—with AI-powered condition checks and transparent pricing.</p>
+    <div class="hero-ctas fade-up">
+      <a href="#explore" class="btn-primary btn-lg" id="hero-explore-btn">Explore Listings</a>
+      <a href="#sell" class="btn-ghost btn-lg" id="hero-sell-btn">Sell Your Clothes</a>
+    </div>
+    <div class="hero-stats fade-up">
+      <div class="stat-item"><span class="stat-number">1,240+</span><span class="stat-label">Listed Items</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><span class="stat-number">680+</span><span class="stat-label">Happy Buyers</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><span class="stat-number">₹4.2L+</span><span class="stat-label">Saved by Buyers</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll-hint"><span>Scroll to explore</span><div class="scroll-arrow"></div></div>
+</section>
+
+<!-- EXPLORE -->
+<section id="explore" class="section explore-section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <span class="section-tag">Browse Listings</span>
+      <h2 class="section-title">Find Your Next Favourite</h2>
+      <p class="section-subtitle">Handpicked, AI-verified pieces from across India</p>
+    </div>
+    <div class="filter-bar fade-up" id="filter-bar">
+      <div class="filter-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search sarees, kurtis, shirts…" oninput="filterProducts()" />
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" id="chip-all" onclick="setCategory('All',this)">All</button>
+        <button class="chip" id="chip-sarees" onclick="setCategory('Sarees',this)">Sarees</button>
+        <button class="chip" id="chip-kurtis" onclick="setCategory('Kurtis',this)">Kurtis</button>
+        <button class="chip" id="chip-men" onclick="setCategory('Men',this)">Men's</button>
+        <button class="chip" id="chip-jeans" onclick="setCategory('Jeans',this)">Jeans</button>
+        <button class="chip" id="chip-accessories" onclick="setCategory('Accessories',this)">Accessories</button>
+      </div>
+      <div class="filter-selects">
+        <select id="condition-filter" onchange="filterProducts()">
+          <option value="">All Conditions</option>
+          <option value="Excellent">✨ Excellent</option>
+          <option value="Good">👍 Good</option>
+          <option value="Fair">📦 Fair</option>
+          <option value="Poor">🔖 Poor</option>
+        </select>
+        <select id="sort-filter" onchange="filterProducts()">
+          <option value="newest">Newest First</option>
+          <option value="price-low">Price: Low → High</option>
+          <option value="price-high">Price: High → Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="product-grid" id="product-grid"></div>
+    <div class="empty-state hidden" id="empty-state">
+      <div class="empty-icon">🧺</div>
+      <h3>No items found</h3>
+      <p>Try adjusting filters or <a href="#sell">list your own!</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- SELL -->
+<section id="sell" class="section sell-section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <span class="section-tag">Become a Seller</span>
+      <h2 class="section-title">List Your Clothes in Minutes</h2>
+      <p class="section-subtitle">Upload a photo, let AI check the condition, set your price, and you're live!</p>
+    </div>
+    <div class="sell-layout fade-up">
+      <div class="sell-steps">
+        <div class="step active" id="step-1-indicator"><div class="step-num">1</div><div class="step-info"><span class="step-name">Upload Photo</span><span class="step-desc">Take or choose a photo</span></div></div>
+        <div class="step-connector"></div>
+        <div class="step" id="step-2-indicator"><div class="step-num">2</div><div class="step-info"><span class="step-name">AI Scan</span><span class="step-desc">Condition auto-detected</span></div></div>
+        <div class="step-connector"></div>
+        <div class="step" id="step-3-indicator"><div class="step-num">3</div><div class="step-info"><span class="step-name">Set Details</span><span class="step-desc">Title, category, price</span></div></div>
+        <div class="step-connector"></div>
+        <div class="step" id="step-4-indicator"><div class="step-num">4</div><div class="step-info"><span class="step-name">Go Live!</span><span class="step-desc">Listed instantly</span></div></div>
+      </div>
+      <div class="sell-card">
+        <!-- Panel 1: Upload -->
+        <div class="sell-step-panel active" id="sell-panel-1">
+          <div class="upload-area" id="upload-area" onclick="document.getElementById('photo-input').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+            <input type="file" id="photo-input" accept="image/*" onchange="handleFileSelect(event)" hidden />
+            <div class="upload-content" id="upload-placeholder">
+              <div class="upload-icon">📷</div>
+              <h3>Drop your photo here</h3>
+              <p>or click to browse</p>
+              <span class="upload-hint">JPG, PNG, WEBP · Max 10MB</span>
+            </div>
+            <div class="upload-preview hidden" id="upload-preview">
+              <img id="preview-img" src="" alt="Preview" />
+            </div>
+          </div>
+          <button class="btn-primary btn-full" id="scan-btn" onclick="startAIScan()" disabled>
+            <span class="btn-icon">🤖</span> Scan with AI
+          </button>
+        </div>
+        <!-- Panel 2: Scanning -->
+        <div class="sell-step-panel" id="sell-panel-2">
+          <div class="ai-scan-display">
+            <div class="scan-preview-box">
+              <img id="scan-preview-img" src="" alt="Scanning" />
+              <div class="scan-overlay" id="scan-overlay">
+                <div class="scan-ring"></div>
+                <div class="scan-line"></div>
+              </div>
+            </div>
+            <div class="scan-result" id="scan-result">
+              <div class="scan-status" id="scan-status">
+                <div class="pulse-dot"></div>
+                <span id="scan-status-text">Analysing fabric and condition…</span>
+              </div>
+              <div class="scan-progress-bar"><div class="scan-progress-fill" id="scan-progress-fill"></div></div>
+              <div class="condition-reveal hidden" id="condition-reveal">
+                <div class="condition-badge" id="condition-badge"></div>
+                <div class="condition-details">
+                  <div class="detail-row"><span>Confidence:</span><span id="condition-confidence" class="detail-value"></span></div>
+                  <div class="detail-row"><span>Suggested Price Range:</span><span id="condition-price-range" class="detail-value"></span></div>
+                </div>
+                <button class="btn-primary btn-full" onclick="goToSellForm()">Continue to Listing Details →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Panel 3: Form -->
+        <div class="sell-step-panel" id="sell-panel-3">
+          <form id="sell-form" onsubmit="submitListing(event)">
+            <div class="detected-condition-strip" id="detected-condition-strip"></div>
+            <div class="form-grid">
+              <div class="form-group full"><label>Item Name *</label><input type="text" id="item-title" placeholder="e.g., Sambalpuri Silk Saree" required /></div>
+              <div class="form-group"><label>Category *</label>
+                <select id="item-category" required><option value="">Select category</option><option value="Sarees">Sarees</option><option value="Kurtis">Kurtis</option><option value="Men">Men's Wear</option><option value="Jeans">Jeans & Pants</option><option value="Accessories">Accessories</option></select>
+              </div>
+              <div class="form-group"><label>Size</label>
+                <select id="item-size"><option value="Free Size">Free Size</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select>
+              </div>
+              <div class="form-group"><label>Times Worn</label>
+                <select id="item-worn"><option value="1 time">1 time</option><option value="2 times" selected>2 times</option><option value="3 times">3 times</option><option value="4-5 times">4–5 times</option><option value="6+ times">6+ times</option></select>
+              </div>
+              <div class="form-group"><label>Your Price (₹) *</label>
+                <div class="price-input-wrap"><span class="price-symbol">₹</span><input type="number" id="item-price" placeholder="500" min="50" required /></div>
+              </div>
+              <div class="form-group"><label>Your Location</label>
+                <select id="seller-location"><option value="Delhi">Delhi</option><option value="Mumbai">Mumbai</option><option value="Bengaluru">Bengaluru</option><option value="Hyderabad">Hyderabad</option><option value="Chennai">Chennai</option><option value="Kolkata">Kolkata</option><option value="Pune">Pune</option><option value="Jaipur">Jaipur</option><option value="Bhubaneswar">Bhubaneswar</option><option value="Other">Other</option></select>
+              </div>
+              <div class="form-group full"><label>Description</label><textarea id="item-desc" rows="3" placeholder="Describe the item, any minor defects, original brand…"></textarea></div>
+              <div class="form-group full"><label>Your Name *</label><input type="text" id="seller-name" placeholder="e.g., Priya Mohanty" required /></div>
+            </div>
+            <button type="submit" class="btn-primary btn-full btn-large" id="list-item-btn">🚀 List My Item Now</button>
+          </form>
+        </div>
+        <!-- Panel 4: Success -->
+        <div class="sell-step-panel" id="sell-panel-4">
+          <div class="success-display">
+            <div class="success-icon">🎉</div>
+            <h2>Your item is live!</h2>
+            <p>Buyers across India can now see and buy your item.</p>
+            <div class="success-actions">
+              <button class="btn-primary" onclick="resetSellForm()" id="sell-another-btn">List Another Item</button>
+              <a href="#explore" class="btn-outline" id="view-listings-btn">View Listings</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="section how-section">
+  <div class="container">
+    <div class="section-header fade-up">
+      <span class="section-tag">Simple Process</span>
+      <h2 class="section-title">How Vastrado Works</h2>
+      <p class="section-subtitle">Three simple flows, zero confusion</p>
+    </div>
+    <div class="how-flows fade-up">
+      <div class="flow-card">
+        <div class="flow-header"><span class="flow-icon">📤</span><h3>For Sellers</h3></div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-step-num">1</div><div><strong>Click & Upload</strong><p>Take a clear photo of your cloth</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">2</div><div><strong>AI Condition Check</strong><p>Our AI rates the cloth instantly</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">3</div><div><strong>Set Your Price</strong><p>Name your price with AI guidance</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">4</div><div><strong>Go Live & Earn</strong><p>Buyers see, buy or negotiate</p></div></div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-header"><span class="flow-icon">🛍️</span><h3>For Buyers</h3></div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-step-num">1</div><div><strong>Browse & Filter</strong><p>Find by category, size, condition</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">2</div><div><strong>View Details</strong><p>AI-verified condition + full photos</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">3</div><div><strong>Buy or Negotiate</strong><p>Pay full or make an offer</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">4</div><div><strong>Confirm & Get It</strong><p>Seller ships to your city</p></div></div>
+        </div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-header"><span class="flow-icon">💬</span><h3>Negotiate</h3></div>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-step-num">1</div><div><strong>Click "Negotiate"</strong><p>Start a chat with the seller</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">2</div><div><strong>Make Your Offer</strong><p>Enter your best price</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">3</div><div><strong>Seller Responds</strong><p>Accept, counter, or decline</p></div></div>
+          <div class="flow-step"><div class="flow-step-num">4</div><div><strong>Deal Confirmed</strong><p>Up to 3 rounds of negotiation</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section about-section">
+  <div class="container">
+    <div class="about-layout">
+      <div class="about-text fade-up">
+        <span class="section-tag">Our Story</span>
+        <h2 class="section-title">Born in India,<br />Built for India</h2>
+        <p>In Indian households, clothes are worn with pride—to ceremonies, weddings, festivals, and everyday life. Most are set aside after just two or three uses, perfectly good yet forgotten in wardrobes.</p>
+        <p>Vastrado gives those clothes a second journey, and gives families across India a simple way to earn from what they already own.</p>
+        <p>Sustainable fashion isn't a lifestyle choice—it's common sense. And it starts at home.</p>
+        <div class="about-badges">
+          <div class="about-badge">🌿 Zero Waste First</div>
+          <div class="about-badge">🤖 AI-Powered Trust</div>
+          <div class="about-badge">🤝 Community-Led</div>
+        </div>
+      </div>
+      <div class="about-visual fade-up">
+        <div class="about-stat-grid">
+          <div class="about-stat-card"><span class="about-stat-icon">♻️</span><span class="about-stat-num">2.1 Ton</span><span class="about-stat-label">Textile Waste Prevented</span></div>
+          <div class="about-stat-card"><span class="about-stat-icon">🏙️</span><span class="about-stat-num">50+ Cities</span><span class="about-stat-label">Across India</span></div>
+          <div class="about-stat-card"><span class="about-stat-icon">💰</span><span class="about-stat-num">₹4.2L+</span><span class="about-stat-label">Saved by Buyers</span></div>
+          <div class="about-stat-card"><span class="about-stat-icon">⭐</span><span class="about-stat-num">4.8/5</span><span class="about-stat-label">Avg Rating</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="nav-logo"><span class="logo-icon">✦</span> Vastrado</span>
+        <p>Wear it forward. Shop sustainably.</p>
+        <p class="footer-tagline">Made with ❤️ by team JPRO in INDIA</p>
+      </div>
+      <div class="footer-links-group"><h4>Platform</h4><a href="#explore">Explore</a><a href="#sell">Sell</a><a href="#how-it-works">How It Works</a></div>
+      <div class="footer-links-group"><h4>Connect</h4><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">WhatsApp Community</a></div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 Vastrado. College Project Demo. Built for sustainable Indian fashion.</p></div>
+  </div>
+</footer>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()"></div>
+<div class="product-modal" id="product-modal" role="dialog" aria-modal="true">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <div class="modal-inner" id="modal-inner"></div>
+</div>
+
+<!-- NEGOTIATE DRAWER -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="closeNegotiate()"></div>
+<div class="negotiate-drawer" id="negotiate-drawer">
+  <div class="drawer-header">
+    <div><h3 id="drawer-title">Negotiate Price</h3><p id="drawer-subtitle">Make an offer to the seller</p></div>
+    <button class="modal-close" onclick="closeNegotiate()">✕</button>
+  </div>
+  <div class="chat-window" id="chat-window"></div>
+  <div class="chat-input-area" id="chat-input-area">
+    <div class="offer-input-wrap"><span class="price-symbol">₹</span><input type="number" id="offer-input" placeholder="Your offer amount" min="1" /></div>
+    <button class="btn-primary" id="send-offer-btn" onclick="sendOffer()">Send Offer</button>
+  </div>
+  <div class="deal-done-area hidden" id="deal-done-area"></div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="drawer-backdrop" id="cart-backdrop" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="drawer-header"><h3>Your Cart</h3><button class="modal-close" onclick="closeCart()">✕</button></div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty" id="cart-empty"><span class="empty-icon-lg">🧺</span><p>Your cart is empty</p><a href="#explore" onclick="closeCart()">Browse listings</a></div>
+  </div>
+  <div class="cart-footer hidden" id="cart-footer">
+    <div class="cart-total-row"><span>Total</span><span class="cart-total-price" id="cart-total-price">₹0</span></div>
+    <button class="btn-primary btn-full" onclick="checkout()" id="checkout-btn">Proceed to Checkout</button>
+  </div>
+</div>
+
+<!-- CHECKOUT ADDRESS MODAL -->
+<div class="modal-backdrop" id="checkout-backdrop" onclick="closeCheckout()"></div>
+<div class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true">
+  <button class="modal-close" onclick="closeCheckout()">✕</button>
+  <div class="checkout-modal-inner">
+    <!-- Step A: Address Form -->
+    <div class="checkout-panel active" id="checkout-panel-address">
+      <div class="checkout-header">
+        <span class="checkout-step-badge">Step 1 of 2</span>
+        <h2 class="checkout-title">📦 Delivery Address</h2>
+        <p class="checkout-subtitle">Where should we send your order?</p>
+      </div>
+      <form id="address-form" onsubmit="submitAddress(event)" autocomplete="on">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="addr-name">Full Name *</label>
+            <input type="text" id="addr-name" placeholder="e.g., Ayush Gupta" required autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="addr-phone">Mobile Number *</label>
+            <input type="tel" id="addr-phone" placeholder="e.g., 9876543210" required maxlength="10" pattern="[0-9]{10}" autocomplete="tel" />
+          </div>
+          <div class="form-group full">
+            <label for="addr-line1">Address Line 1 *</label>
+            <input type="text" id="addr-line1" placeholder="House/Flat No., Street, Colony" required autocomplete="address-line1" />
+          </div>
+          <div class="form-group full">
+            <label for="addr-line2">Address Line 2 <span style="font-weight:400;color:var(--text-muted)">(Optional)</span></label>
+            <input type="text" id="addr-line2" placeholder="Landmark, Area" autocomplete="address-line2" />
+          </div>
+          <div class="form-group">
+            <label for="addr-city">City *</label>
+            <input type="text" id="addr-city" placeholder="e.g., New Delhi" required autocomplete="address-level2" />
+          </div>
+          <div class="form-group">
+            <label for="addr-state">State *</label>
+            <select id="addr-state" required autocomplete="address-level1">
+              <option value="">Select State</option>
+              <option value="Odisha">Odisha</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Jharkhand">Jharkhand</option>
+              <option value="Chhattisgarh">Chhattisgarh</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="addr-pin">PIN Code *</label>
+            <input type="text" id="addr-pin" placeholder="e.g., 751001" required maxlength="6" pattern="[0-9]{6}" autocomplete="postal-code" />
+          </div>
+          <div class="form-group">
+            <label for="addr-type">Address Type</label>
+            <select id="addr-type">
+              <option value="Home">🏠 Home</option>
+              <option value="Work">🏢 Work</option>
+              <option value="Other">📍 Other</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary btn-full btn-large" id="proceed-to-receipt-btn">
+          Review Order →
+        </button>
+      </form>
+    </div>
+    <!-- Step B: Order Receipt -->
+    <div class="checkout-panel" id="checkout-panel-receipt">
+      <div class="checkout-header">
+        <span class="checkout-step-badge">Step 2 of 2</span>
+        <h2 class="checkout-title">🧾 Order Summary</h2>
+        <p class="checkout-subtitle">Review your order before confirming</p>
+      </div>
+      <div id="receipt-content"></div>
+      <div class="receipt-actions">
+        <button class="btn-outline" onclick="backToAddress()" id="back-to-address-btn">← Edit Address</button>
+        <button class="btn-primary" onclick="confirmOrder()" id="confirm-order-btn">✅ Confirm Order</button>
+      </div>
+    </div>
+    <!-- Step C: Confirmation -->
+    <div class="checkout-panel" id="checkout-panel-confirm">
+      <div class="order-confirmed">
+        <div class="confirmed-anim">
+          <div class="confirmed-circle"><span>✓</span></div>
+        </div>
+        <h2>Order Confirmed!</h2>
+        <p id="confirmed-order-id"></p>
+        <div class="confirmed-delivery-box" id="confirmed-delivery-box"></div>
+        <button class="btn-primary" onclick="closeCheckout()" id="done-shopping-btn">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
