@@ -10,6 +10,7 @@ const PRODUCTS = [
     size: 'Free Size', condition: 'Excellent', price: 850, originalPrice: 3500,
     seller: 'Priya Mohanty', location: 'Delhi', worn: '2 times',
     image: 'img/saree.png',
+    images: ['img/saree.png', 'img/saree2.png', 'img/saree3.png', 'img/hero_saree.png'],
     description: 'Beautiful handloom Sambalpuri silk saree with ikat weave. Worn only twice to family functions. No stains, colour is vibrant and intact.',
     timestamp: Date.now() - 1000 * 60 * 30
   },
@@ -18,6 +19,7 @@ const PRODUCTS = [
     size: 'M', condition: 'Good', price: 320, originalPrice: 1100,
     seller: 'Sonali Das', location: 'Cuttack', worn: '3 times',
     image: 'img/kurti.png',
+    images: ['img/kurti.png', 'img/kurti2.png', 'img/hero_suit.png', 'img/hero_ethnic.png'],
     description: 'Pretty peach and white floral print anarkali kurti. Soft cotton fabric, perfect for summer. Worn three times, gently washed.',
     timestamp: Date.now() - 1000 * 60 * 90
   },
@@ -26,6 +28,7 @@ const PRODUCTS = [
     size: 'L', condition: 'Excellent', price: 280, originalPrice: 1200,
     seller: 'Ramesh Nayak', location: 'Mumbai', worn: '2 times',
     image: 'img/shirt.png',
+    images: ['img/shirt.png', 'img/kurta.png', 'img/hero_jeans.png', 'img/hero_ethnic.png'],
     description: 'Premium cotton formal shirt, barely worn. Perfect for office or college. Ironing crease preserved, no yellowing.',
     timestamp: Date.now() - 1000 * 60 * 120
   },
@@ -34,6 +37,7 @@ const PRODUCTS = [
     size: '32', condition: 'Good', price: 450, originalPrice: 1800,
     seller: 'Bikash Panda', location: 'Rourkela', worn: '3 times',
     image: 'img/jeans.png',
+    images: ['img/jeans.png', 'img/jeans2.png', 'img/hero_jeans.png', 'img/hero_dresses.png'],
     description: 'Dark wash slim-fit denim. Trendy cut, comfortable stretch. No fading or damage. Only lightly worn.',
     timestamp: Date.now() - 1000 * 60 * 200
   },
@@ -42,6 +46,7 @@ const PRODUCTS = [
     size: 'Free Size', condition: 'Excellent', price: 180, originalPrice: 650,
     seller: 'Lipsa Sahoo', location: 'Puri', worn: '1 time',
     image: 'img/dupatta.png',
+    images: ['img/dupatta.png', 'img/hero_ethnic.png', 'img/hero_saree.png', 'img/saree2.png'],
     description: 'Gorgeous pink and yellow dupatta with mirror work embroidery. Only worn once to a wedding function. Looks brand new.',
     timestamp: Date.now() - 1000 * 60 * 10
   },
@@ -50,6 +55,7 @@ const PRODUCTS = [
     size: 'L', condition: 'Good', price: 380, originalPrice: 1400,
     seller: 'Suresh Pattnaik', location: 'Sambalpur', worn: '2 times',
     image: 'img/kurta.png',
+    images: ['img/kurta.png', 'img/shirt.png', 'img/hero_suit.png', 'img/hero_ethnic.png'],
     description: 'Elegant off-white cotton kurta with subtle embroidery at collar and placket, comes with matching pyjama. Two wears only.',
     timestamp: Date.now() - 1000 * 60 * 45
   },
@@ -58,6 +64,7 @@ const PRODUCTS = [
     size: 'Free Size', condition: 'Fair', price: 300, originalPrice: 900,
     seller: 'Geeta Jena', location: 'Berhampur', worn: '4-5 times',
     image: 'img/saree.png',
+    images: ['img/saree.png', 'img/saree3.png', 'img/saree2.png', 'img/hero_saree.png'],
     description: 'Bright red bandhani saree in cotton. Colour is good but shows minor wear at folded sections. Great for casual festive use.',
     timestamp: Date.now() - 1000 * 60 * 60 * 3
   },
@@ -66,6 +73,7 @@ const PRODUCTS = [
     size: 'S', condition: 'Excellent', price: 250, originalPrice: 900,
     seller: 'Arpita Das', location: 'Cuttack', worn: '1 time',
     image: 'img/kurti.png',
+    images: ['img/kurti.png', 'img/kurti2.png', 'img/hero_suit.png', 'img/hero_ethnic.png'],
     description: 'Forest green kurti with delicate embroidery at neckline. Bought for a function, worn once. XS/S size, fits 32–34 chest.',
     timestamp: Date.now() - 1000 * 60 * 5
   },
@@ -74,6 +82,7 @@ const PRODUCTS = [
     size: '34', condition: 'Good', price: 350, originalPrice: 1300,
     seller: 'Ajay Behera', location: 'Bengaluru', worn: '3 times',
     image: 'img/jeans.png',
+    images: ['img/jeans.png', 'img/jeans2.png', 'img/hero_jeans.png', 'img/hero_dresses.png'],
     description: 'Classic navy flat-front formal trouser. Office-ready, slight crease but no damage. Dry-cleaned condition.',
     timestamp: Date.now() - 1000 * 60 * 60 * 2
   },
@@ -82,6 +91,7 @@ const PRODUCTS = [
     size: 'Free Size', condition: 'Fair', price: 120, originalPrice: 400,
     seller: 'Mitali Routray', location: 'Balasore', worn: '6+ times',
     image: 'img/dupatta.png',
+    images: ['img/dupatta.png', 'img/hero_ethnic.png', 'img/saree2.png', 'img/hero_saree.png'],
     description: 'Traditional handloom cotton dupatta with block print. Regularly washed and maintained. Minor thread pull on one edge.',
     timestamp: Date.now() - 1000 * 60 * 60 * 8
   }
@@ -179,10 +189,21 @@ function openModal(id) {
   currentProductId = id;
   const savings = p.originalPrice - p.price;
   const savingsPct = Math.round((savings / p.originalPrice) * 100);
+  const images = p.images && p.images.length > 1 ? p.images : [p.image];
+
+  // Build thumbs HTML
+  const thumbsHTML = images.map((src, i) =>
+    `<img src="${src}" alt="View ${i+1}" class="gallery-thumb ${i===0?'active':''}" 
+       onclick="switchGalleryImg(this, '${src}')" loading="lazy" />`
+  ).join('');
+
   document.getElementById('modal-inner').innerHTML = `
     <div class="modal-img-side">
-      <img src="${p.image}" alt="${p.title}" />
-      <div class="modal-img-badge"><span class="card-condition cond-${p.condition.toLowerCase()}">${condEmoji(p.condition)} ${p.condition}</span></div>
+      <div class="modal-gallery-main">
+        <img src="${images[0]}" alt="${p.title}" id="gallery-main-img" />
+        <div class="modal-img-badge"><span class="card-condition cond-${p.condition.toLowerCase()}">${condEmoji(p.condition)} ${p.condition}</span></div>
+      </div>
+      <div class="modal-gallery-thumbs">${thumbsHTML}</div>
     </div>
     <div class="modal-info-side">
       <div>
@@ -215,6 +236,21 @@ function openModal(id) {
   document.getElementById('modal-backdrop').classList.add('open');
   document.getElementById('product-modal').classList.add('open');
   document.body.style.overflow = 'hidden';
+}
+
+function switchGalleryImg(thumbEl, src) {
+  const mainImg = document.getElementById('gallery-main-img');
+  if (!mainImg) return;
+  mainImg.style.opacity = '0';
+  mainImg.style.transform = 'scale(0.97)';
+  setTimeout(() => {
+    mainImg.src = src;
+    mainImg.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+    mainImg.style.opacity = '1';
+    mainImg.style.transform = 'scale(1)';
+  }, 200);
+  document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+  thumbEl.classList.add('active');
 }
 
 function closeModal() {
@@ -829,3 +865,60 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// ── HERO CAROUSEL ──────────────────────────────────────────────────────────────
+const CAROUSEL_LABELS = [
+  '👗 Silk Sarees',
+  '✨ Elegant Suits',
+  '👕 Trendy Dresses',
+  '👖 Denim & Jeans',
+  '🪡 Ethnic Wear'
+];
+
+let currentSlide = 0;
+let carouselTimer = null;
+const CAROUSEL_INTERVAL = 4000;
+
+function goToSlide(index) {
+  const slides = document.querySelectorAll('.carousel-slide');
+  const dots = document.querySelectorAll('.carousel-dot');
+  const labelEl = document.getElementById('carousel-label-tag');
+  if (!slides.length) return;
+
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+
+  currentSlide = ((index % slides.length) + slides.length) % slides.length;
+
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+
+  if (labelEl) {
+    labelEl.style.opacity = '0';
+    labelEl.style.transform = 'translateY(6px)';
+    setTimeout(() => {
+      labelEl.textContent = CAROUSEL_LABELS[currentSlide];
+      labelEl.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      labelEl.style.opacity = '1';
+      labelEl.style.transform = 'translateY(0)';
+    }, 200);
+  }
+  resetCarouselTimer();
+}
+
+function carouselNext() { goToSlide(currentSlide + 1); }
+function carouselPrev() { goToSlide(currentSlide - 1); }
+
+function resetCarouselTimer() {
+  if (carouselTimer) clearInterval(carouselTimer);
+  carouselTimer = setInterval(carouselNext, CAROUSEL_INTERVAL);
+}
+
+// Init carousel
+(function initCarousel() {
+  const hero = document.getElementById('hero-carousel');
+  if (hero) {
+    hero.addEventListener('mouseenter', () => { if (carouselTimer) clearInterval(carouselTimer); });
+    hero.addEventListener('mouseleave', () => resetCarouselTimer());
+  }
+  resetCarouselTimer();
+})();

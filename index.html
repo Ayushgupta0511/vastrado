@@ -41,10 +41,43 @@
 
 <!-- HERO -->
 <section id="hero" class="hero-section">
-  <div class="hero-bg">
-    <img src="img/hero.png" alt="Indian textile market" class="hero-img" />
-    <div class="hero-overlay"></div>
+  <!-- CAROUSEL BACKGROUND -->
+  <div class="hero-carousel" id="hero-carousel">
+    <div class="carousel-slide active" style="background-image: url('img/hero_saree.png')">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="carousel-slide" style="background-image: url('img/hero_suit.png')">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="carousel-slide" style="background-image: url('img/hero_dresses.png')">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="carousel-slide" style="background-image: url('img/hero_jeans.png')">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="carousel-slide" style="background-image: url('img/hero_ethnic.png')">
+      <div class="hero-overlay"></div>
+    </div>
   </div>
+
+  <!-- CAROUSEL CONTROLS -->
+  <button class="carousel-arrow carousel-prev" id="carousel-prev" onclick="carouselPrev()" aria-label="Previous slide">&#8249;</button>
+  <button class="carousel-arrow carousel-next" id="carousel-next" onclick="carouselNext()" aria-label="Next slide">&#8250;</button>
+
+  <!-- CAROUSEL DOTS -->
+  <div class="carousel-dots" id="carousel-dots">
+    <button class="carousel-dot active" id="cd-0" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+    <button class="carousel-dot" id="cd-1" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+    <button class="carousel-dot" id="cd-2" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+    <button class="carousel-dot" id="cd-3" onclick="goToSlide(3)" aria-label="Slide 4"></button>
+    <button class="carousel-dot" id="cd-4" onclick="goToSlide(4)" aria-label="Slide 5"></button>
+  </div>
+
+  <!-- CAROUSEL LABELS -->
+  <div class="carousel-label" id="carousel-label">
+    <span class="carousel-label-tag" id="carousel-label-tag">👗 Silk Sarees</span>
+  </div>
+
   <div class="hero-content">
     <div class="hero-badge fade-up">🌿 India's #1 Reused Clothing Platform</div>
     <h1 class="hero-title fade-up">Wear It<br /><span class="text-gradient">Forward</span></h1>
@@ -305,7 +338,9 @@
 <div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()"></div>
 <div class="product-modal" id="product-modal" role="dialog" aria-modal="true">
   <button class="modal-close" onclick="closeModal()">✕</button>
-  <div class="modal-inner" id="modal-inner"></div>
+  <div class="modal-inner" id="modal-inner">
+    <!-- populated by JS -->
+  </div>
 </div>
 
 <!-- NEGOTIATE DRAWER -->
