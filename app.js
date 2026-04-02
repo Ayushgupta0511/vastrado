@@ -869,9 +869,9 @@ document.addEventListener('keydown', e => {
 const CAROUSEL_LABELS = [
   '👗 Silk Sarees',
   '✨ Elegant Suits',
-  '👕 Trendy Dresses',
+  '👗 Flowy Dresses',
   '👖 Denim & Jeans',
-  '🪡 Ethnic Wear'
+  '👔 Formal Pants'
 ];
 
 let currentSlide = 0;
